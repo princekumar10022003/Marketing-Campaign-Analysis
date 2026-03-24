@@ -38,7 +38,12 @@ with tab1:
 # Sidebar filters
 st.sidebar.header("Filters")
 countries = run_query("SELECT DISTINCT Country FROM customers")
+maritals = run_query("SELECT DISTINCT Marital_Status FROM customers")
+educations = run_query("SELECT DISTINCT Education FROM customers")
+
 country = st.sidebar.selectbox("Select Country", countries['Country'])
+marital = st.sidebar.multiselect("Select Marital Status", maritals['Marital_Status'])
+education = st.sidebar.multiselect("Select Education", educations['Education'])
 
 # Advanced filters in expander
 with st.sidebar.expander("Advanced Filters"):
@@ -46,7 +51,13 @@ with st.sidebar.expander("Advanced Filters"):
     income_range = st.slider("Income Range", 0, 200000, (20000, 80000))
 
 # Dataframe based on filters
-df = run_query(f"SELECT * FROM customers WHERE Country='{country}'")
+query = f"SELECT * FROM customers WHERE Country='{country}'"
+if marital:
+    query += f" AND Marital_Status IN ({','.join([repr(m) for m in marital])})"
+if education:
+    query += f" AND Education IN ({','.join([repr(e) for e in education])})"
+
+df = run_query(query)
 df = df[(df['Age'] >= age_range[0]) & (df['Age'] <= age_range[1])]
 df = df[(df['Income'] >= income_range[0]) & (df['Income'] <= income_range[1])]
 
@@ -57,11 +68,11 @@ with tab2:
     show_channel = st.checkbox("Show Channel Usage", True)
 
     if show_income:
-        fig = px.histogram(df, x="Income", title="Income Distribution")
+        fig = px.histogram(df, x="Income", title="Income Distribution", color_discrete_sequence=["#636EFA"])
         st.plotly_chart(fig, use_container_width=True)
 
     if show_spend_response:
-        fig = px.box(df, x="Response", y="Total_Spend", title="Spending vs Response")
+        fig = px.box(df, x="Response", y="Total_Spend", title="Spending vs Response", color="Response")
         st.plotly_chart(fig, use_container_width=True)
 
     if show_channel:
@@ -83,4 +94,4 @@ with tab3:
 with tab4:
     st.dataframe(df.head(50))
     st.download_button("Download Filtered Data", df.to_csv(index=False), "filtered_data.csv")
-    st.data_editor(df.head(20))   # ✅ updated from experimental_data_editor
+    st.data_editor(df.head(20))   # modern interactive editor
