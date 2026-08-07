@@ -80,6 +80,50 @@ with tab2:
         channel.columns = ['Channel','Avg']
         fig = px.bar(channel, x='Channel', y='Avg', color='Channel', title="Channel Usage")
         st.plotly_chart(fig, use_container_width=True)
+        
+# ---------- NEW CHARTS START HERE ----------
+
+    show_age_response = st.checkbox("Show Age vs Response", True)
+    show_education_spend = st.checkbox("Show Education vs Avg Spend", True)
+    show_country_response = st.checkbox("Show Response Rate by Country", True)
+    show_marital_pie = st.checkbox("Show Marital Status Distribution", True)
+    show_children_spend = st.checkbox("Show Children vs Avg Spend", True)
+    show_tenure_spend = st.checkbox("Show Customer Tenure vs Spend", True)
+
+    if show_age_response:
+        fig = px.box(df, x="Response", y="Age", title="Age vs Response", color="Response")
+        st.plotly_chart(fig, use_container_width=True)
+
+    if show_education_spend:
+        edu_spend = df.groupby('Education')['Total_Spend'].mean().reset_index()
+        fig = px.bar(edu_spend, x='Education', y='Total_Spend', color='Education',
+                     title="Average Spend by Education Level")
+        st.plotly_chart(fig, use_container_width=True)
+
+    if show_country_response:
+        country_resp = df.groupby('Country')['Response'].mean().reset_index()
+        country_resp['Response'] = country_resp['Response'] * 100
+        fig = px.bar(country_resp, x='Country', y='Response', color='Country',
+                     title="Response Rate (%) by Country")
+        st.plotly_chart(fig, use_container_width=True)
+
+    if show_marital_pie:
+        marital_counts = df['Marital_Status'].value_counts().reset_index()
+        marital_counts.columns = ['Marital_Status', 'Count']
+        fig = px.pie(marital_counts, names='Marital_Status', values='Count',
+                     title="Marital Status Distribution")
+        st.plotly_chart(fig, use_container_width=True)
+
+    if show_children_spend:
+        children_spend = df.groupby('Children')['Total_Spend'].mean().reset_index()
+        fig = px.bar(children_spend, x='Children', y='Total_Spend', color='Children',
+                     title="Average Spend by Number of Children")
+        st.plotly_chart(fig, use_container_width=True)
+
+    if show_tenure_spend:
+        fig = px.scatter(df, x="Customer_Tenure", y="Total_Spend", color="Response",
+                          title="Customer Tenure vs Total Spend")
+        st.plotly_chart(fig, use_container_width=True)
 
 with tab3:
     show_segment = st.checkbox("Show Customer Segmentation", True)
